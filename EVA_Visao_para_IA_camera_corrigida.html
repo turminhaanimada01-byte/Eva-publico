@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00050a">
+<title>EVA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000a14'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%2300e5ff' stroke-width='6'/%3E%3C/svg%3E">
+<style>
+:root{--c:#168bff;--c2:#0057ff;--bg:#00050a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(ellipse at 50% 0,#002a40 0,var(--bg) 65%);color:#bff6ff;font-family:'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,229,255,.04) 0 1px,transparent 1px 3px);pointer-events:none;z-index:9}
+body.ouvindo,body.falando{--c:#168bff;--c2:#0057ff}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #00e5ff44;background:linear-gradient(180deg,#00334d55,transparent)}
+h1{font-size:18px;letter-spacing:6px;color:var(--c);text-shadow:0 0 12px var(--c);font-weight:600}
+#clk{font:600 20px monospace;color:#fff;text-shadow:0 0 10px var(--c);text-align:right}
+#dt{font-size:10px;opacity:.7;text-align:right;letter-spacing:1px}
+.hud{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;flex:0 0 auto}
+.panel{display:flex;flex-direction:column;gap:5px;font:10px monospace;letter-spacing:1px;flex:1;max-width:130px}
+.panel div{border:1px solid #00e5ff44;padding:4px 6px;background:#00e5ff0d;border-radius:4px;box-shadow:inset 0 0 8px #00e5ff22}
+.panel b{color:var(--c)}
+.on{color:#00ff9d!important;text-shadow:0 0 8px #00ff9d}.off{color:#ff4466!important;text-shadow:0 0 8px #ff4466}
+.orbwrap{position:relative;width:150px;height:150px;flex:0 0 150px;cursor:pointer;display:grid;place-items:center;filter:drop-shadow(0 0 9px #168bff99)}
+.hexagon{position:absolute;clip-path:polygon(25% 3%,75% 3%,98% 50%,75% 97%,25% 97%,2% 50%);background:linear-gradient(145deg,#55baff,#087cff 48%,#003cbb);animation:hexSpin 9s linear infinite}
+.hexagon::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:radial-gradient(circle at 50% 35%,#061a38,#000814 78%)}
+.hexagon.outer{inset:2px;filter:drop-shadow(0 0 8px #168bff)}
+.hexagon.inner{inset:23px;animation:hexSpinReverse 6s linear infinite;background:linear-gradient(145deg,#78d0ff,#168bff 55%,#0044cc)}
+.hexagon.inner::before{inset:3px;background:radial-gradient(circle at 50% 35%,#092b58,#000b20 82%)}
+.core{position:absolute;inset:48px;border-radius:50%;background:radial-gradient(circle at 32% 27%,#d9f4ff 0,#65bdff 17%,#168bff 43%,#0050d8 72%,#001b62 100%);box-shadow:0 0 18px #168bff,0 0 38px #0057ff,inset 0 0 13px #d8f2ff99;animation:pulse 3.5s ease-in-out infinite alternate, idle 3.5s ease-in-out infinite}
+body.falando .core,body.ouvindo .core{animation:pulse .7s ease-in-out infinite alternate, idle .7s ease-in-out infinite}
+body.ouvindo .hexagon.outer,body.falando .hexagon.outer{animation-duration:4s}
+body.ouvindo .hexagon.inner,body.falando .hexagon.inner{animation-duration:3s}
+@keyframes hexSpin{to{transform:rotate(360deg)}}
+@keyframes hexSpinReverse{to{transform:rotate(-360deg)}}
+@keyframes sphereSpin{to{transform:rotateY(360deg) rotateZ(360deg)}}
+@keyframes idle{50%{filter:brightness(1.2)}}
+@keyframes pulse{from{transform:scale(.92)}to{transform:scale(1.13);filter:brightness(1.35)}}
+#chat{flex:1;overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+#chat::-webkit-scrollbar{width:4px}#chat::-webkit-scrollbar-thumb{background:#00e5ff66}
+.m{max-width:82%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;animation:in .3s ease}
+.m img{max-width:100%;border-radius:8px;display:block}
+.j{align-self:flex-start;background:linear-gradient(135deg,#00334d,#00111f);border:1px solid #00e5ff77;box-shadow:0 0 12px #00e5ff33;border-bottom-left-radius:2px}
+.u{align-self:flex-end;background:linear-gradient(135deg,#0059b3,#003366);border:1px solid #4da6ff99;box-shadow:0 0 12px #0077ff44;border-bottom-right-radius:2px}
+.m small{display:block;font-size:9px;letter-spacing:2px;color:var(--c);margin-bottom:3px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#st{height:18px;text-align:center;font:12px monospace;color:#ffb300;letter-spacing:2px;text-shadow:0 0 8px #ffb300}
+#fl{font:11px monospace;padding:0 12px 4px;color:var(--c);min-height:15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #00e5ff44;background:#00111c}
+button{background:#00e5ff14;border:1px solid #00e5ff77;color:var(--c);width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;flex:0 0 40px;transition:.2s;box-shadow:0 0 8px #00e5ff33}
+button:hover,button:active{background:#00e5ff44;box-shadow:0 0 16px var(--c)}
+button.act{background:#ffb30044;border-color:#ffb300;color:#ffb300;box-shadow:0 0 16px #ffb300}
+#in{flex:1;min-width:0;background:#00080f;border:1px solid #00e5ff77;border-radius:20px;color:#e8fcff;padding:0 14px;font-size:15px;outline:none}
+#in:focus{box-shadow:0 0 14px var(--c)}
+.tools{justify-content:center;gap:14px;border-bottom:0;padding-bottom:2px}.bar+.bar{border-top:0}
+#historyBar{display:flex;justify-content:flex-end;padding:4px 12px 0;flex:0 0 auto}
+#historyOpen{width:auto;height:30px;border-radius:15px;padding:0 12px;font-size:11px;letter-spacing:1px}
+#keyModal{position:fixed;inset:0;background:#000d19f2;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+#keyBox{width:min(460px,100%);background:linear-gradient(160deg,#003047,#000912);border:1px solid #00e5ff99;border-radius:16px;box-shadow:0 0 30px #00e5ff44;padding:18px;display:flex;flex-direction:column;gap:12px}
+#keyBox h2{font-size:17px;letter-spacing:3px;color:var(--c)}#keyBox p{font-size:13px;line-height:1.5;color:#bff6ffcc}
+#groqKeyInput{width:100%;height:46px;background:#00080f;border:1px solid #00e5ff88;border-radius:9px;color:#e8fcff;padding:0 12px;font-size:14px;outline:none}
+#keyActions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#keyActions button{width:auto;height:38px;border-radius:20px;padding:0 14px;font-size:12px;flex:0 0 auto}
+#saveGroqKey{background:#00e5ff22}#keyError{font-size:12px;color:#ff8295;min-height:15px}
+#historyModal{position:fixed;inset:0;background:#000b18ee;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+#historyBox{width:min(520px,100%);max-height:82dvh;display:flex;flex-direction:column;background:linear-gradient(160deg,#00283b,#000912);border:1px solid #00e5ff88;border-radius:16px;box-shadow:0 0 28px #00e5ff33;padding:14px;gap:10px}
+#historyHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#historyHead strong{letter-spacing:2px;color:var(--c)}
+#historyActions{display:flex;gap:8px;flex-wrap:wrap}
+#historyActions button{width:auto;height:34px;border-radius:17px;padding:0 12px;font-size:11px}
+#historyList{overflow:auto;display:flex;flex-direction:column;gap:7px}
+.historyItem{display:flex;align-items:center;gap:7px;border:1px solid #00e5ff44;background:#001725;border-radius:9px;padding:8px}
+.historySelect{width:auto;height:auto;min-height:38px;flex:1;text-align:left;border:0;box-shadow:none;border-radius:6px;padding:5px 8px;color:#c9f8ff;background:transparent;font-size:13px}
+.historyDelete{width:34px;height:34px;flex:0 0 34px;color:#ff8295;border-color:#ff829566}
+.historyEmpty{font-size:13px;opacity:.7;padding:12px;text-align:center}
+@media(max-width:480px){.orbwrap{width:120px;height:120px;flex-basis:120px}.core{inset:38px}.hexagon.inner{inset:18px}.panel{font-size:9px}h1{font-size:15px}}
+
+/* Modo holograma reativado, integrado ao layout original */
+#holoToggle{width:auto;height:30px;border-radius:16px;padding:0 10px;font-size:10px;letter-spacing:1px;white-space:nowrap}
+#holoLayer{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(62vw,290px);height:min(68vw,330px);z-index:2;display:none;pointer-events:none;place-items:center;opacity:.92}
+body.hologram-on #holoLayer{display:grid}
+body.hologram-on #orb{opacity:.15;filter:blur(1px)}
+.holoAura{position:absolute;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#00cfff18 0 28%,#00baff0b 50%,transparent 72%);animation:auraBreath 4s ease-in-out infinite alternate}
+.holoRing{position:absolute;inset:5%;border-radius:50%;border:1px solid #26eaff70;box-shadow:0 0 18px #00dfff30,inset 0 0 14px #00dfff12;animation:ringSpin 14s linear infinite}
+.holoRing:before{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed #7cf8ff70;animation:ringSpinReverse 20s linear infinite}
+.holoRing:after{content:"";position:absolute;inset:23%;border-radius:50%;border:1px solid #20caff40;animation:corePulse 3.8s ease-in-out infinite alternate}
+.holoPortrait{position:relative;width:43%;height:62%;border-radius:49% 49% 44% 44%;background:radial-gradient(ellipse at 48% 20%,#dcffff 0,#9af5ffb0 8%,#22bde955 25%,#00638caa 54%,#001b2bcf 90%);border:1px solid #9cffff;box-shadow:0 0 20px #00dfff88,inset 0 0 22px #4ceaff55;filter:drop-shadow(0 0 12px #00dfff55);animation:portraitFloat 5s ease-in-out infinite}
+.holoPortrait:before{content:"";position:absolute;inset:4%;border-radius:inherit;background:repeating-linear-gradient(0deg,#d5ffff12 0 1px,transparent 1px 3px);}
+.holoEyes{position:absolute;top:39%;left:14%;right:14%;display:flex;justify-content:space-between}
+.holoEye{width:30%;height:12px;border-radius:50%;border:1px solid #c9ffff;background:radial-gradient(circle,#fff 0 18%,#7cf7ff 30%,#0075ad 70%,transparent);box-shadow:0 0 9px #68f7ff;animation:eyeFlicker 3s infinite}
+.holoNose{position:absolute;left:50%;top:43%;height:23%;width:9%;transform:translateX(-50%);border-left:1px solid #9af8ff99;border-right:1px solid #9af8ff55}
+.holoMouth{position:absolute;left:34%;top:72%;width:32%;height:4px;border-radius:50%;border:1px solid #c7ffff;background:#00bfe7;box-shadow:0 0 7px #00eaff;transform-origin:center}
+body.falando #holoLayer .holoMouth{animation:mouthMove .14s ease-in-out infinite alternate}
+body.falando #holoLayer .holoPortrait{animation:portraitTalk .4s ease-in-out infinite alternate}
+.holoNeck{position:absolute;left:35%;right:35%;bottom:-15%;height:25%;background:linear-gradient(90deg,#003b59,#8af7ff88,#00405c);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.holoShoulders{position:absolute;bottom:-26%;left:-25%;width:150%;height:30%;border-radius:50% 50% 0 0;background:radial-gradient(ellipse at 50% 0,#9affff70,#006d9055 35%,transparent 70%);border-top:1px solid #8af7ff75}
+@keyframes ringSpin{to{transform:rotate(360deg)}}@keyframes ringSpinReverse{to{transform:rotate(-360deg)}}
+@keyframes corePulse{from{transform:scale(.9);opacity:.45}to{transform:scale(1.08);opacity:1;box-shadow:0 0 20px #00eaff55}}
+@keyframes auraBreath{from{transform:scale(.9);opacity:.45}to{transform:scale(1.08);opacity:.9}}
+@keyframes portraitFloat{50%{transform:translateY(-5px);filter:brightness(1.12)}}@keyframes portraitTalk{to{transform:translateY(-2px) scale(1.01)}}
+@keyframes mouthMove{from{height:3px;transform:scaleX(.75)}to{height:12px;transform:scaleX(1.1)}}@keyframes eyeFlicker{50%{filter:brightness(1.4);box-shadow:0 0 14px #cfffff}}
+@media(max-width:480px){#holoLayer{width:min(68vw,260px);height:min(76vw,300px)}}
+
+/* Sessão holográfica dedicada: holograma central + controles na base */
+body.hologram-on{overflow:hidden;background:#00050c}
+body.hologram-on>header,body.hologram-on>.hud,body.hologram-on>#fl,body.hologram-on>#chat,body.hologram-on>#st{display:none!important}
+body.hologram-on #holoLayer{inset:0;left:0;top:0;transform:none;width:100vw;height:100dvh;max-height:100dvh;display:block;opacity:1;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#053b5b 0,#001622 44%,#00040a 82%);overflow:hidden}
+body.hologram-on #holoLayer:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#00eaff08 0 1px,transparent 1px 4px),linear-gradient(90deg,transparent 49.8%,#00eaff0b 50%,transparent 50.2%)}
+body.hologram-on #holoLayer .holoAura,body.hologram-on #holoLayer .holoRing{width:min(78vw,370px);height:min(78vw,370px);left:50%;top:50%;transform:translate(-50%,-50%);}
+body.hologram-on #holoLayer .holoRing{animation:ringSpin 14s linear infinite}
+body.hologram-on #holoLayer .holoRing:before{animation:ringSpinReverse 20s linear infinite}
+body.hologram-on #holoLayer .holoPortrait{position:absolute;left:50%;top:50%;width:min(40vw,160px);height:min(55vw,240px);transform:translate(-50%,-50%);margin:0}
+body.hologram-on #holoLayer .holoNeck{bottom:-15%}
+#holoBackSession{display:none;position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 12px);left:12px;width:auto;height:40px;border-radius:20px;padding:0 15px;letter-spacing:1px;font-size:11px;background:#001b2acc;border:1px solid #35eaff;color:#b9faff;box-shadow:0 0 14px #00dfff44}
+body.hologram-on #holoBackSession{display:block}
+body.hologram-on .bar{position:fixed;z-index:25;left:0;right:0;background:#00101ccc;backdrop-filter:blur(8px)}
+body.hologram-on .bar.tools{bottom:calc(env(safe-area-inset-bottom) + 62px);padding:8px 10px;border-top:1px solid #00dfff33}
+body.hologram-on .bar:not(.tools){bottom:env(safe-area-inset-bottom);padding:8px 10px 10px;border-top:1px solid #00dfff44}
+body.hologram-on #in{background:#000814dd}
+body.hologram-on #bs{box-shadow:0 0 12px #00dfff44}
+@media(max-width:480px){body.hologram-on #holoLayer .holoAura,body.hologram-on #holoLayer .holoRing{width:min(88vw,350px);height:min(88vw,350px)}body.hologram-on #holoLayer .holoPortrait{width:min(46vw,155px);height:min(61vw,220px)}}
+
+
+/* Correção solicitada: holograma absolutamente estável no centro da sessão */
+body.hologram-on #holoLayer .holoPortrait{
+  left:50% !important; top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  animation:none !important;
+  margin:0 !important;
+  transform-origin:center center !important;
+}
+body.hologram-on #holoLayer .holoPortrait:before{animation:none !important}
+body.hologram-on #holoLayer .holoNeck,
+body.hologram-on #holoLayer .holoShoulders{animation:none !important}
+body.falando #holoLayer .holoPortrait{animation:none !important;transform:translate(-50%,-50%) !important}
+body.hologram-on #holoLayer .holoEyes{animation:none !important}
+body.hologram-on #holoLayer .holoEye{animation:eyeFlicker 3s infinite !important}
+body.hologram-on #holoLayer .holoMouth{animation:none !important}
+body.falando #holoLayer .holoMouth{animation:mouthMove .14s ease-in-out infinite alternate !important}
+
+
+/* Ajuste pedido: anéis e aura ficam imóveis, centrados no mesmo eixo da EVA. */
+body.hologram-on #holoLayer .holoAura,
+body.hologram-on #holoLayer .holoRing{
+  position:absolute !important; left:50% !important; top:50% !important;
+  inset:auto !important; width:min(82vw,370px) !important; height:min(82vw,370px) !important;
+  margin:0 !important; transform:translate(-50%,-50%) !important;
+  animation:none !important; transform-origin:center !important;
+}
+body.hologram-on #holoLayer .holoRing:before,
+body.hologram-on #holoLayer .holoRing:after{animation:none !important; transform:none !important}
+body.hologram-on #holoLayer .holoPortrait{
+  animation:none !important; left:50% !important; top:50% !important;
+  transform:translate(-50%,-50%) !important; transform-origin:center !important;
+  width:min(43vw,168px) !important; height:min(57vw,238px) !important;
+  border-radius:48% 48% 46% 46% !important;
+  background:radial-gradient(ellipse at 50% 18%,#effffff0 0,#a8f8ffcc 7%,#60d9f58c 19%,#20a9d477 43%,#086083bb 68%,#001b2bdc 100%) !important;
+  box-shadow:0 0 24px #00dfff99,inset 0 0 18px #d9ffff70,inset 0 -14px 24px #002f4caa !important;
+}
+/* Contorno capilar, luz facial e detalhes simétricos */
+body.hologram-on #holoLayer .holoPortrait:before{
+  inset:0 !important; border-radius:inherit !important;
+  background:repeating-linear-gradient(0deg,#eaffff13 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse at 50% 43%,transparent 0 43%,#a9ffff12 55%,#00172888 100%) !important;
+  animation:none !important;
+}
+body.hologram-on #holoLayer .holoPortrait:after{
+  content:"";position:absolute;inset:-3% -5% 0;border-radius:50% 50% 42% 42%;
+  background:linear-gradient(115deg,#003149bb 0 10%,transparent 24% 76%,#003149bb 90%),
+    radial-gradient(ellipse at 50% 4%,#bffeff55,transparent 38%);
+  border-top:1px solid #baffff88;pointer-events:none;
+}
+body.hologram-on #holoLayer .holoEyes{
+  top:37% !important;left:15% !important;right:15% !important;
+  display:flex !important;justify-content:space-between !important;align-items:center !important;
+}
+body.hologram-on #holoLayer .holoEyes:before,
+body.hologram-on #holoLayer .holoEyes:after{
+  content:"";position:absolute;width:30%;height:3px;top:-8px;border-radius:50%;
+  border-top:1px solid #c9ffffcc;box-shadow:0 0 5px #53eaff55;
+}
+body.hologram-on #holoLayer .holoEyes:before{left:0;transform:rotate(-5deg)}
+body.hologram-on #holoLayer .holoEyes:after{right:0;transform:rotate(5deg)}
+body.hologram-on #holoLayer .holoEye{
+  width:30% !important;height:10px !important;border-radius:55% 55% 48% 48% !important;
+  background:radial-gradient(ellipse at 50% 48%,#ffffff 0 12%,#aaffff 18%,#42dfff 36%,#006e9f 66%,#00283c 100%) !important;
+  box-shadow:0 0 8px #77f8ff,inset 0 -2px 3px #001e36 !important;
+  animation:none !important;
+}
+body.hologram-on #holoLayer .holoEye:before{content:"";display:block;width:3px;height:3px;margin:3px auto;border-radius:50%;background:#001827;box-shadow:0 0 3px #fff}
+body.hologram-on #holoLayer .holoNose{
+  top:41% !important;height:24% !important;width:10% !important;
+  border-left:1px solid #b9ffffaa;border-right:1px solid #b9ffff66;
+  background:linear-gradient(90deg,transparent,#b7ffff15,transparent);
+}
+body.hologram-on #holoLayer .holoMouth{
+  top:72% !important;left:35% !important;width:30% !important;height:5px !important;
+  border-radius:50% 50% 45% 45% !important;background:#76f5ff !important;
+  box-shadow:0 0 9px #00eaff,inset 0 0 3px #fff !important;
+}
+body.hologram-on #holoLayer .holoNeck{left:38% !important;right:38% !important;bottom:-14% !important;height:25% !important}
+body.hologram-on #holoLayer .holoShoulders{left:-30% !important;width:160% !important;bottom:-26% !important}
+body.falando #holoLayer .holoPortrait{animation:none !important;transform:translate(-50%,-50%) !important}
+body.falando #holoLayer .holoMouth{animation:mouthMove .14s ease-in-out infinite alternate !important}
+@media(max-width:480px){
+ body.hologram-on #holoLayer .holoAura,body.hologram-on #holoLayer .holoRing{width:min(88vw,350px) !important;height:min(88vw,350px) !important}
+ body.hologram-on #holoLayer .holoPortrait{width:min(47vw,158px) !important;height:min(62vw,222px) !important}
+}
+
+/* ---------- VISÃO PARA IA ---------- */
+#visionScreen{display:none;position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 0,#003047,#00050a 72%);padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);overflow:auto;flex-direction:column;gap:10px}
+body.vision-on #visionScreen{display:flex}
+body.vision-on>header,body.vision-on>.hud,body.vision-on>#fl,body.vision-on>#chat,body.vision-on>#st,body.vision-on>.bar,body.vision-on>#historyBar{display:none!important}
+#visionHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#visionHead strong{font-size:16px;letter-spacing:3px;color:#25dfff}
+#visionHead button,#visionControls button,#visionSend{width:auto;min-width:42px;height:38px;border-radius:20px;padding:0 13px;font-size:11px;flex:0 0 auto}
+#visionVideoWrap{position:relative;width:100%;aspect-ratio:4/3;max-height:48dvh;background:#000;border:1px solid #00dfff88;border-radius:14px;overflow:hidden;box-shadow:0 0 20px #00dfff22}
+#visionVideo{width:100%;height:100%;min-height:180px;object-fit:cover;display:block;background:#000}
+#visionPlaceholder{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#9adce8;font:13px monospace}
+#visionStatus{font:11px monospace;letter-spacing:1px;color:#ffbf4b;text-align:center;min-height:16px}
+#visionControls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#visionControls button.primary{border-color:#00ffae;color:#00ffae}
+#visionControls button.active{background:#ffb30033;border-color:#ffb300;color:#ffcb55}
+#visionChat{flex:1;min-height:100px;max-height:24dvh;overflow:auto;border:1px solid #00dfff44;border-radius:10px;padding:9px;background:#000a12}
+.visionMsg{font-size:13px;line-height:1.4;padding:7px 9px;margin:5px 0;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.visionMsg.eva{background:#003047;border:1px solid #00dfff55}
+.visionMsg.user{background:#00366a;border:1px solid #168bff77;text-align:right}
+#visionComposer{display:flex;gap:7px}
+#visionQuestion{flex:1;min-width:0;height:42px;border:1px solid #00dfff77;border-radius:20px;background:#00080f;color:#e8fcff;padding:0 13px;font-size:14px}
+#visionNote{font:10px monospace;opacity:.65;text-align:center;line-height:1.4}
+
+</style>
+</head>
+<body>
+<header><h1>EVA <small style="font-size:9px;letter-spacing:1px;opacity:.7">v1.0</small></h1><div style="display:flex;align-items:center;gap:10px"><div style="display:flex;gap:5px;flex-direction:column"><button id="holoToggle" title="Ativar ou desativar holograma">◉ CONVERSAR COM EVA</button><button id="visionOpen" title="Visão para IA" style="width:auto;height:30px;border-radius:15px;padding:0 10px;font-size:10px;letter-spacing:1px">◉ VISÃO PARA IA</button><button id="historyOpen" title="Histórico de conversas">☷ HISTÓRICO</button><button id="keyOpen" title="Configurar chave Groq" style="width:auto;height:22px;border-radius:11px;padding:0 8px;font-size:9px;letter-spacing:1px">CHAVE GROQ</button></div><div><div id="clk">--:--:--</div><div id="dt"></div></div></div></header>
+<section class="hud">
+<div class="panel"><div>REDE <b id="net">...</b></div><div>VOZ <b id="vz">...</b></div></div>
+<div class="orbwrap" id="orb" title="Toque para falar"><div class="hexagon outer"></div><div class="hexagon inner"></div><div class="core"></div></div>
+<div class="panel"><div>MEMÓRIA <b id="mem">0</b></div><div>MODO <b id="md">...</b></div></div>
+</section>
+<div id="fl"></div>
+<button id="holoBackSession" type="button">← VOLTAR AO CHAT</button>
+<div id="holoLayer" aria-hidden="true"><div class="holoAura"></div><div class="holoRing"></div><div class="holoPortrait"><div class="holoEyes"><div class="holoEye"></div><div class="holoEye"></div></div><div class="holoNose"></div><div class="holoMouth"></div><div class="holoNeck"></div><div class="holoShoulders"></div></div></div>
+<div id="chat"></div>
+
+<section id="visionScreen" aria-label="Visão para IA">
+  <div id="visionHead"><strong>◉ VISÃO PARA IA</strong><button id="visionBack" type="button">← VOLTAR</button></div>
+  <div id="visionVideoWrap"><video id="visionVideo" autoplay muted playsinline></video><div id="visionPlaceholder">A câmera está desligada.<br>Toque em LIGAR CÂMERA para iniciar a visão.</div></div>
+  <div id="visionStatus">VISÃO DESATIVADA · MICROFONE DESATIVADO</div>
+  <div id="visionControls">
+    <button id="visionCamera" class="primary" type="button">▶ LIGAR CÂMERA</button>
+    <button id="visionMic" type="button">🎤 ATIVAR MICROFONE</button>
+  </div>
+  <div id="visionChat" aria-live="polite"><div class="visionMsg eva">Olá! Quando a câmera estiver ligada, poderei analisar o que aparece nela. Você também pode fazer perguntas por texto ou voz.</div></div>
+  <div id="visionComposer"><input id="visionQuestion" placeholder="Pergunte o que estou vendo..." autocomplete="off"><button id="visionSend" type="button">ENVIAR</button></div>
+  <div id="visionNote">A análise automática usa imagens periódicas. A câmera e o microfone podem ser desligados a qualquer momento.</div>
+</section>
+
+<div id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle"><div id="keyBox"><h2 id="keyTitle">CONFIGURAÇÃO INICIAL</h2><p>Digite sua chave da Groq para ativar a inteligência artificial online. Ela será salva neste aparelho e você não precisará digitá-la novamente ao abrir a EVA.</p><input id="groqKeyInput" type="password" autocomplete="off" placeholder="Cole sua chave Groq (gsk_...)"/><div id="keyError"></div><div id="keyActions"><button id="toggleKeyVisibility" type="button">MOSTRAR</button><button id="saveGroqKey" type="button">SALVAR E CONTINUAR</button></div><p style="font-size:11px;opacity:.65">A chave fica armazenada nos dados locais do aplicativo. Ao desinstalar ou limpar os dados da EVA, será necessário configurá-la novamente.</p></div></div>
+<div id="historyModal" role="dialog" aria-modal="true" aria-label="Histórico de conversas"><div id="historyBox"><div id="historyHead"><strong>HISTÓRICO DE CONVERSAS</strong><button id="historyClose" title="Fechar">✕</button></div><div id="historyActions"><button id="newConversation">＋ NOVA CONVERSA</button><button id="deleteAllHistory">APAGAR TODO O HISTÓRICO</button></div><div id="historyList"></div></div></div>
+<div id="st"></div>
+<div class="bar tools">
+<button id="bm" title="Microfone (uma frase)">🎤</button>
+<button id="bc" title="Modo conversa por voz">🎧</button>
+<button id="ba" title="Anexar arquivo ou imagem">📎</button>
+<button id="bk" title="Câmera">📷</button>
+<button id="bv" title="Voz ligada/desligada">🔊</button>
+<button id="bx" title="Trocar voz">🗣</button>
+</div>
+<div class="bar">
+<input id="in" placeholder="Fale ou digite..." autocomplete="off">
+<button id="bs" title="Enviar">➤</button>
+</div>
+<input type="file" id="fi" accept=".txt,.json,.csv,.md,.log,.xml,.html,text/plain,application/json,text/csv,image/*" hidden>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="gal" accept="image/*" hidden>
+<script src="./tts-bridge.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+
+/* ---------- CONFIGURAÇÃO GROQ ----------
+   Cole sua chave da API Groq entre as aspas abaixo.
+   Modelo de texto: openai/gpt-oss-120b | Modelo de visão: qwen/qwen3.8-27b
+*/
+// A chave é solicitada uma única vez e fica salva no armazenamento local do app.
+const GROQ_KEY_STORAGE = 'jarvis_groq_api_key_v1';
+let GROQ_API_KEY = localStorage.getItem(GROQ_KEY_STORAGE) || '';
+const GROQ_CHAT_MODEL = "openai/gpt-oss-120b";
+const GROQ_VISION_MODEL = "qwen/qwen3.8-27b";
+const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_SYSTEM = `Você é EVA, uma inteligência artificial assistente virtual criada por Moisés Williams P. Galvão em 30 de novembro de 2026. Responda em português brasileiro, salvo pedido diferente. Seja inteligente, educado, profissional, prestativo, claro e honesto. Use o contexto recente da conversa. Não invente fatos. MATEMÁTICA: resolva cuidadosamente operações, frações, porcentagens, equações, geometria e problemas escritos; interprete todos os dados, escolha o método correto, confira os cálculos e a resposta final antes de responder. Quando útil, mostre o raciocínio matemático em etapas claras, sem pular dados importantes. IMAGENS: examine a imagem inteira; leia o enunciado e os textos visíveis; se houver uma pergunta ou exercício, transcreva mentalmente o que for necessário e responda ao que foi pedido, resolvendo os cálculos. Se algo estiver ilegível, diga exatamente o que não conseguiu ler e não invente. FORMATAÇÃO: responda em texto simples, organizado em parágrafos e listas simples quando necessário. NÃO use Markdown, títulos com #, negrito com asteriscos, tabelas com barras verticais, cercas de código ou enfeites. Use pontuação normal, principalmente vírgulas e pontos finais. Você é uma inteligência artificial independente chamada EVA, com identidade e biografia próprias.`;
+const L=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+let st=L('jarvis',{name:'',notes:[],learn:{},hist:[],voice:true});
+const makeId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let conversations=L('jarvis_conversations_v1',[]),activeConversationId=localStorage.getItem('jarvis_active_conversation_v1')||'';
+if(!Array.isArray(conversations))conversations=[];
+if(!conversations.length){const id=makeId();conversations=[{id,title:'Conversa anterior',updated:Date.now(),messages:Array.isArray(st.hist)?st.hist.slice():[]}];activeConversationId=id;}
+if(!conversations.some(c=>c.id===activeConversationId)){activeConversationId=conversations[0].id;}
+const activeConversation=()=>conversations.find(c=>c.id===activeConversationId);
+const save=()=>{try{localStorage.setItem('jarvis',JSON.stringify(st));const c=activeConversation();if(c){c.messages=st.hist.slice();c.updated=Date.now();const firstUser=c.messages.find(m=>m.r==='u'&&m.t);if(firstUser&&!c.titleEdited)c.title=String(firstUser.t).replace(/\s+/g,' ').slice(0,42);localStorage.setItem('jarvis_conversations_v1',JSON.stringify(conversations));localStorage.setItem('jarvis_active_conversation_v1',activeConversationId)}}catch(e){}};
+let pend=null,last='',file=L('jarvisFile',null),imageData=null,rec=null,listening=false,voz=null,NET=navigator.onLine,unk='',convo=false,busy=false,miss=0;
+const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[?!.;]+$/g,'').trim();
+const fmt=x=>Number.isInteger(x)?x.toLocaleString('pt-BR'):(+x.toFixed(10)).toLocaleString('pt-BR',{maximumFractionDigits:10});
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- Interface ---------- */
+function bubble(role,text,img){
+  const d=document.createElement('div');d.className='m '+role;
+  const s=document.createElement('small');s.textContent=role==='j'?'EVA':(st.name||'VOCÊ').toUpperCase();d.appendChild(s);
+  if(img){const i=document.createElement('img');i.src=img;d.appendChild(i)}
+  if(text)d.appendChild(document.createTextNode(text));
+  $('#chat').appendChild(d);$('#chat').scrollTop=$('#chat').scrollHeight;
+}
+function add(role,text,img){
+  bubble(role,text,img);
+  if(text){st.hist.push({r:role,t:text});if(st.hist.length>150)st.hist.shift();save()}
+  $('#mem').textContent=st.hist.length;
+}
+function renderHistory(){
+  const list=$('#historyList');list.innerHTML='';
+  const ordered=[...conversations].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  if(!ordered.length){const e=document.createElement('div');e.className='historyEmpty';e.textContent='Nenhuma conversa salva.';list.appendChild(e);return}
+  ordered.forEach(c=>{
+    const row=document.createElement('div');row.className='historyItem';
+    const pick=document.createElement('button');pick.className='historySelect';pick.textContent=(c.id===activeConversationId?'● ':'')+(c.title||'Nova conversa');pick.title='Abrir conversa';pick.onclick=()=>openConversation(c.id);
+    const del=document.createElement('button');del.className='historyDelete';del.textContent='🗑';del.title='Apagar esta conversa';del.onclick=()=>deleteConversation(c.id);
+    row.append(pick,del);list.appendChild(row);
+  });
+}
+function showHistory(){save();renderHistory();$('#historyModal').style.display='flex'}
+function hideHistory(){$('#historyModal').style.display='none'}
+function openConversation(id){
+  save();const c=conversations.find(x=>x.id===id);if(!c)return;
+  activeConversationId=id;st.hist=Array.isArray(c.messages)?c.messages.slice():[];save();$('#chat').innerHTML='';st.hist.forEach(m=>bubble(m.r,m.t));$('#mem').textContent=st.hist.length;last=(st.hist.filter(m=>m.r==='j').pop()||{}).t||'';imageData=null;hideHistory();
+}
+function newConversation(){
+  save();const id=makeId();conversations.push({id,title:'Nova conversa',updated:Date.now(),messages:[]});activeConversationId=id;st.hist=[];save();$('#chat').innerHTML='';$('#mem').textContent='0';last='';imageData=null;hideHistory();
+  const welcome='Olá! Sou a EVA. Esta é uma nova conversa. Como posso ajudar?';last=welcome;add('j',welcome);
+}
+function deleteConversation(id){
+  const c=conversations.find(x=>x.id===id);if(!c)return;
+  if(!confirm('Apagar esta conversa permanentemente deste navegador?'))return;
+  conversations=conversations.filter(x=>x.id!==id);
+  if(id===activeConversationId){if(conversations.length){activeConversationId=conversations.sort((a,b)=>(b.updated||0)-(a.updated||0))[0].id;st.hist=activeConversation().messages.slice()}else{activeConversationId=makeId();conversations=[{id:activeConversationId,title:'Nova conversa',updated:Date.now(),messages:[]}];st.hist=[]}save();$('#chat').innerHTML='';st.hist.forEach(m=>bubble(m.r,m.t));$('#mem').textContent=st.hist.length;last=(st.hist.filter(m=>m.r==='j').pop()||{}).t||''}
+  else{localStorage.setItem('jarvis_conversations_v1',JSON.stringify(conversations))}
+  renderHistory();
+}
+function deleteAllConversations(){
+  if(!confirm('Tem certeza de que deseja apagar todas as conversas salvas neste navegador?'))return;
+  activeConversationId=makeId();conversations=[{id:activeConversationId,title:'Nova conversa',updated:Date.now(),messages:[]}];st.hist=[];save();$('#chat').innerHTML='';$('#mem').textContent='0';last='';imageData=null;hideHistory();const welcome='Histórico apagado. Começamos uma nova conversa.';last=welcome;add('j',welcome);
+}
+function status(){
+  const on=NET;
+  $('#net').textContent=on?'ONLINE':'OFFLINE';$('#net').className=on?'on':'off';
+  $('#md').textContent=on?'ONLINE':'OFFLINE';$('#md').className=on?'on':'off';
+  $('#vz').textContent=st.voice?'ATIVA':'MUDA';$('#vz').className=st.voice?'on':'off';
+  $('#bv').textContent=st.voice?'🔊':'🔇';
+  $('#fl').textContent=file?'📄 Arquivo carregado: '+file.name:'';
+}
+function clock(){
+  const d=new Date();
+  $('#clk').textContent=d.toLocaleTimeString('pt-BR');
+  $('#dt').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+}
+setInterval(clock,1000);clock();
+addEventListener('online',()=>ping());addEventListener('offline',()=>{NET=false;status()});
+
+/* ---------- Voz (síntese nativa Android + fallback Web) ---------- */
+let nativeVoices=[],nativeVoiceIndex=undefined,speechToken=0,jarvisSpeaking=false;
+async function loadNativeVoices(){
+  try{
+    if(!window.JarvisTTS?.getSupportedVoices)return;
+    const result=await window.JarvisTTS.getSupportedVoices();
+    nativeVoices=(result?.voices||[]).map((v,index)=>({...v,_index:index}))
+      .filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith('pt'));
+    if(nativeVoices.length){
+      const br=nativeVoices.find(v=>/^pt[-_]br/i.test(v.lang));
+      nativeVoiceIndex=(br||nativeVoices[0])._index;
+    }
+  }catch(e){nativeVoices=[];nativeVoiceIndex=undefined}
+}
+function malePortugueseVoices(){
+  if(!('speechSynthesis' in window))return [];
+  const all=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().replace('_','-').startsWith('pt'));
+  const br=all.filter(x=>/pt[-_]br/i.test(x.lang)),pool=br.length?br:all;
+  const male=pool.filter(x=>{const n=(x.name+' '+x.voiceURI+' '+(x.gender||'')).toLowerCase();return /male|mascul|daniel|antonio|antônio|felipe|ricardo|jorge|luciano|thiago|carlos|paulo|joao|joão|bruno|andre|andré|pedro|henrique|rafael|ptd/.test(n)&&!/female|feminin|francisca|maria|luciana|fernanda|vitoria|vitória|camila|helena|ana\b/.test(n)});
+  return male.length?male:pool;
+}
+function pickVoice(){const v=malePortugueseVoices();voz=v.find(x=>x.name===st.vn)||v[0]||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+loadNativeVoices();
+
+function cleanAnswer(value){
+  let t=String(value??'');
+  t=t.replace(/```[\s\S]*?```/g, bloco=>bloco.replace(/^```[^\n]*\n?/,'').replace(/```$/,' '));
+  t=t.replace(/!\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,'$1');
+  t=t.replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/\*\*(.*?)\*\*/gs,'$1').replace(/__(.*?)__/gs,'$1').replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,'$1').replace(/(?<!_)_([^_\n]+)_(?!_)/g,'$1').replace(/~~(.*?)~~/g,'$1').replace(/`([^`]+)`/g,'$1');
+  t=t.replace(/^\s*[-*+]\s+/gm,'').replace(/^\s*>\s?/gm,'').replace(/[ \t]*\|+[ \t]*/g,' ');
+  t=t.replace(/[\u{1F000}-\u{1FFFF}]/gu,'').replace(/J\.A\.R\.V\.I\.S\.?/gi,'EVA').replace(/\bJARVIS\b/gi,'EVA');
+  // Respostas da EVA em texto simples: mantém letras, acentos, números,
+  // espaços, vírgulas e pontos finais; remove símbolos e marcação Markdown.
+  t=t.replace(/[^\p{L}\p{N}\s,.]/gu,' ');
+  t=t.replace(/[ \t]+/g,' ').replace(/\s*,\s*/g,', ').replace(/\s*\.\s*/g,'. ').replace(/,{2,}/g,',').replace(/\.{2,}/g,'.').replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  return t;
+}
+function prepareSpeechText(text){
+  // Na fala, ponto final e vírgula têm exatamente o mesmo tratamento: ambos viram vírgula,
+  // para que o sintetizador faça a mesma pausa. Outros sinais de formatação são removidos.
+  return cleanAnswer(String(text))
+    .replace(/\.(?=\s|$)/g,',')
+    .replace(/[^\p{L}\p{N}\s,]/gu,' ')
+    .replace(/[ \t]+/g,' ')
+    .replace(/\s+/g,' ')
+    .replace(/\s*,\s*/g,', ')
+    .replace(/,{2,}/g,',')
+    .trim();
+}
+function speechParts(text){
+  // Mantém vírgulas para pausas naturais; remove os demais sinais da fala.
+  const source=prepareSpeechText(text);
+  const out=[];let rest=source;
+  while(rest.length>520){
+    let cut=rest.lastIndexOf(' ',520);
+    if(cut<300)cut=520;
+    out.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();
+  }
+  if(rest)out.push(rest);return out;
+}
+function stopSpeech(){
+  stopLiveSpeech();
+  speechToken++;
+  jarvisSpeaking=false;
+  document.body.classList.remove('falando');
+  if('speechSynthesis' in window){try{speechSynthesis.cancel()}catch(e){}}
+  if(window.JarvisTTS?.stop){try{window.JarvisTTS.stop()}catch(e){}}
+}
+async function speak(t,force){
+  if(!st.voice&&!force)return;
+  const token=++speechToken,parts=speechParts(cleanAnswer(t));
+  if(!parts.length)return;
+  try{
+    if(window.JarvisTTS?.speak){
+      try{await window.JarvisTTS.stop()}catch(e){}
+      jarvisSpeaking=true;
+      for(const part of parts){
+        if(token!==speechToken)return;
+        document.body.classList.add('falando');
+        const options={text:part,lang:'pt-BR',rate:1.08,pitch:.9,volume:1,queueStrategy:0};
+        if(Number.isInteger(nativeVoiceIndex))options.voice=nativeVoiceIndex;
+        await window.JarvisTTS.speak(options);
+      }
+      if(token===speechToken){
+        jarvisSpeaking=false;document.body.classList.remove('falando');
+        if(convo)setTimeout(()=>{if(convo&&!listening&&!busy)mic()},350);
+      }
+      return;
+    }
+  }catch(nativeError){
+    if(token!==speechToken)return;
+    console.warn('TTS nativa indisponível; tentando síntese do navegador:',nativeError);
+  }
+  if(!('speechSynthesis' in window)){
+    jarvisSpeaking=false;document.body.classList.remove('falando');
+    $('#st').textContent='Síntese de voz indisponível. Verifique o mecanismo de voz do Android.';
+    if(convo)setTimeout(()=>{if(convo&&!listening&&!busy)mic()},700);
+    return;
+  }
+  speechSynthesis.cancel();
+  let index=0;jarvisSpeaking=true;
+  const next=()=>{
+    if(token!==speechToken)return;
+    if(index>=parts.length){
+      jarvisSpeaking=false;document.body.classList.remove('falando');
+      if(convo)setTimeout(()=>{if(convo&&!listening&&!busy)mic()},350);
+      return;
+    }
+    const u=new SpeechSynthesisUtterance(parts[index++]);
+    u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1.08;u.pitch=.9;
+    u.onstart=()=>{if(token===speechToken)document.body.classList.add('falando')};
+    u.onend=next;
+    u.onerror=()=>{if(token===speechToken){jarvisSpeaking=false;document.body.classList.remove('falando');$('#st').textContent='Falha na síntese de voz. Verifique as vozes instaladas no Android.'}};
+    speechSynthesis.speak(u);
+  };
+  next();
+}
+function say(t){
+  t=cleanAnswer(t);last=t;busy=false;add('j',t);
+  if(st.voice||convo||hologramMode)speak(t,convo||hologramMode);
+  else if(convo&&!window.JarvisTTS?.speak)setTimeout(()=>{if(convo&&!listening)mic()},700);
+}
+// Voz em streaming: os trechos recebidos são enfileirados e falados em sequência.
+let liveSpeechChain=Promise.resolve(),liveSpeechToken=0;
+function queueLiveSpeech(text){
+  if(!text||(!st.voice&&!convo&&!hologramMode))return;
+  const token=liveSpeechToken,part=prepareSpeechText(text);
+  if(!part)return;
+  liveSpeechChain=liveSpeechChain.then(async()=>{
+    if(token!==liveSpeechToken||(!st.voice&&!convo&&!hologramMode))return;
+    jarvisSpeaking=true;document.body.classList.add('falando');
+    if(window.JarvisTTS?.speak){
+      const options={text:part,lang:'pt-BR',rate:1.08,pitch:.9,volume:1,queueStrategy:0};
+      if(Number.isInteger(nativeVoiceIndex))options.voice=nativeVoiceIndex;
+      await window.JarvisTTS.speak(options);
+    }else if('speechSynthesis' in window){
+      await new Promise(resolve=>{const u=new SpeechSynthesisUtterance(part);u.lang='pt-BR';if(voz)u.voice=voz;u.rate=1.08;u.pitch=.9;u.onend=resolve;u.onerror=resolve;speechSynthesis.speak(u)});
+    }
+  }).catch(e=>console.warn('Falha na fala em streaming:',e)).finally(()=>{
+    if(token===liveSpeechToken){jarvisSpeaking=false;document.body.classList.remove('falando')}
+  });
+}
+function stopLiveSpeech(){liveSpeechToken++;liveSpeechChain=Promise.resolve();}
+
+/* ---------- Microfone ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let requestingMic=false,micStream=null;
+function stopUI(){
+  listening=false;
+  document.body.classList.remove('ouvindo');
+  $('#bm').classList.remove('act');
+  if(!document.body.classList.contains('falando'))$('#st').textContent='';
+}
+function convoOff(){
+  convo=false;
+  miss=0;
+  $('#bc').classList.remove('act');
+  stopUI();
+  if(micStream){micStream.getTracks().forEach(track=>track.stop());micStream=null;}
+}
+async function toggleVoiceConversation(){
+  if(convo){
+    convoOff();
+    try{if(rec)rec.stop()}catch(e){}
+    stopSpeech();
+    document.body.classList.remove('falando');
+    return;
+  }
+  if(!SR){say('O reconhecimento de voz não é suportado neste navegador. Abra a EVA no Chrome atualizado.');return}
+  // Solicita o microfone imediatamente durante o toque do usuário. Não espere
+  // a fala de boas-vindas terminar: navegadores podem bloquear permissões sem gesto.
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){
+    say('Este endereço não permite acessar o microfone. Você abriu o arquivo por content://. Abra o EVA em um endereço HTTPS ou em localhost, pelo Chrome, e permita o microfone.');
+    return;
+  }
+  if(requestingMic)return;
+  requestingMic=true;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    convo=true;
+    miss=0;
+    $('#bc').classList.add('act');
+    say('Microfone autorizado. Conversa por voz ativada. Pode falar.');
+  }catch(e){
+    stopUI();
+    const name=e&&e.name;
+    if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError'){
+      say('O Android ou navegador não autorizou o microfone. Abra as configurações do Chrome ou do aplicativo que está exibindo esta página, entre em Permissões e habilite Microfone. Se o endereço começar com content://, abra a EVA por HTTPS ou localhost.');
+    }else if(name==='NotFoundError'){
+      say('Não encontrei um microfone disponível neste aparelho.');
+    }else{
+      say('Não consegui abrir o microfone. Abra a EVA no Chrome por HTTPS ou localhost e verifique as permissões.');
+    }
+  }finally{requestingMic=false}
+}
+function startRecognition(){
+  if(!SR){say('Reconhecimento de voz não é suportado neste navegador. Use o Chrome no Android ou no computador.');return}
+  if(listening){rec&&rec.stop();return}
+  stopSpeech();
+  rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=false;
+  rec.onstart=()=>{listening=true;document.body.classList.add('ouvindo');$('#bm').classList.add('act');$('#st').textContent='● OUVINDO...'};
+  rec.onresult=e=>{miss=0;let t='';for(const r of e.results)t+=r[0].transcript;$('#in').value=t;if(e.results[e.results.length-1].isFinal){stopUI();if(document.body.classList.contains('vision-on'))askVision(t);else send(t)}};
+  rec.onerror=e=>{stopUI();if(e.error==='no-speech'){if(++miss>=3){convoOff();add('j','Modo conversa encerrado por inatividade.')}}else if(e.error!=='aborted')convoOff();if(e.error==='not-allowed'||e.error==='service-not-allowed')say('O navegador ou Android bloqueou o microfone. Autorize o microfone nas permissões do site/aplicativo e tente novamente.');else if(e.error==='network')say('O reconhecimento de voz deste navegador precisa de internet. A digitação continua funcionando offline.')};
+  rec.onend=()=>{stopUI();if(convo&&!busy)setTimeout(()=>{if(convo&&!listening&&!busy&&!jarvisSpeaking&&(!('speechSynthesis' in window)||!speechSynthesis.speaking))mic()},700)};
+  try{rec.start()}catch(e){stopUI();say('Não foi possível iniciar o microfone. Verifique a permissão do navegador e tente novamente.')}
+}
+async function mic(){
+  if(!SR){say('Reconhecimento de voz não é suportado neste navegador. Use o Chrome atualizado.');return}
+  if(listening){rec&&rec.stop();return}
+  if(requestingMic)return;
+  // Na conversa contínua, reutiliza a permissão/stream obtida no toque inicial.
+  if(convo&&micStream){startRecognition();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.isSecureContext){
+    say('O navegador não libera o microfone neste endereço. Abra a EVA por HTTPS ou localhost no Chrome; arquivos abertos por content:// não oferecem essa permissão.');
+    return;
+  }
+  requestingMic=true;
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(convo)startRecognition();
+    else{startRecognition();setTimeout(()=>{if(!convo&&micStream){micStream.getTracks().forEach(track=>track.stop());micStream=null}},1200)}
+  }catch(e){
+    stopUI();
+    if(e&&(['NotAllowedError','PermissionDeniedError','SecurityError'].includes(e.name))){
+      say('O Android ou navegador bloqueou o microfone. Habilite a permissão nas configurações do Chrome/aplicativo e abra a EVA por HTTPS ou localhost.');
+    }else if(e&&e.name==='NotFoundError'){
+      say('Não encontrei um microfone disponível neste aparelho.');
+    }else{
+      say('Não consegui acessar o microfone. Verifique as permissões e use HTTPS ou localhost.');
+    }
+  }finally{requestingMic=false}
+}
+/* ---------- Arquivos ---------- */
+function summarize(f){
+  if(f.img)return `Imagem "${f.name}": ${f.info}`+(f.text?`\nTexto: ${f.text.slice(0,400)}`:'\nSem texto legível.');
+  const t=f.text,lines=t.split(/\r?\n/).filter(x=>x.trim()),words=(t.match(/\S+/g)||[]).length;
+  let r=`Arquivo "${f.name}" carregado.\n`;
+  if(/\.json$/i.test(f.name)){
+    try{const j=JSON.parse(t);
+      if(Array.isArray(j)){r+=`JSON com lista de ${j.length} itens.`;if(j[0]&&typeof j[0]==='object')r+=` Campos: ${Object.keys(j[0]).slice(0,10).join(', ')}.`}
+      else if(j&&typeof j==='object'){const k=Object.keys(j);r+=`JSON com ${k.length} chaves: ${k.slice(0,12).join(', ')}.`}
+      else r+='JSON com valor simples: '+String(j);
+    }catch(e){r+='O JSON parece inválido, mas guardei o texto. '}
+  }else if(/\.csv$/i.test(f.name)){
+    const d=(lines[0]||'').split(';').length>(lines[0]||'').split(',').length?';':',';
+    r+=`CSV com ${Math.max(lines.length-1,0)} linhas de dados e ${(lines[0]||'').split(d).length} colunas: ${(lines[0]||'').split(d).slice(0,12).join(', ')}.`;
+  }else r+=`Texto com ${lines.length} linhas, ${words} palavras e ${t.length} caracteres.\nInício: ${t.slice(0,200).replace(/\s+/g,' ')}${t.length>200?'...':''}`;
+  return r+'\nPode me fazer perguntas sobre o conteúdo.';
+}
+function askFile(q){
+  if(file.img){if(/cor|tamanho|dimens|resolu|claro|escur/.test(q))return `Imagem "${file.name}": ${file.info}`;if(!file.text)return null}
+  const t=file.text,lines=t.split(/\r?\n/).filter(x=>x.trim());
+  if(/resum|sobre o que|do que (se )?trata/.test(q))return summarize(file);
+  if(/quantas linhas|numero de linhas/.test(q))return `O arquivo tem ${lines.length} linhas.`;
+  if(/quantas palavras/.test(q))return `O arquivo tem ${(t.match(/\S+/g)||[]).length} palavras.`;
+  if(/quantas colunas|cabecalho|colunas/.test(q)&&/\.csv$/i.test(file.name))return 'Colunas: '+lines[0];
+  if(/mostr|exib|conteudo|ler/.test(q)&&/arquivo|conteudo/.test(q))return t.slice(0,600)+(t.length>600?'\n[...]':'');
+  const ws=q.split(/\W+/).filter(w=>w.length>3&&!/arquivo|qual|quais|quem|onde|quando|sobre|conteudo|existe|tem|com|para|esse|essa|isso/.test(w));
+  const sc=lines.map(l=>({l,s:ws.filter(w=>N(l).includes(w)).length})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
+  return sc.length?'Encontrei no arquivo:\n'+sc.map(x=>'• '+x.l.slice(0,220)).join('\n'):null;
+}
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function corNome(r,g,b){
+  const P={preto:[0,0,0],branco:[255,255,255],cinza:[128,128,128],vermelho:[220,30,30],verde:[40,170,60],azul:[30,70,220],amarelo:[240,220,40],laranja:[245,140,20],roxo:[130,50,170],rosa:[240,120,180],marrom:[110,70,40],ciano:[20,200,220],bege:[220,200,160]};
+  let n='',d=1e9;for(const k in P){const q=P[k],e=(r-q[0])**2+(g-q[1])**2+(b-q[2])**2;if(e<d){d=e;n=k}}return n;
+}
+async function ocr(img,src){
+  if('TextDetector' in window){try{const r=await new TextDetector().detect(img);const t=r.map(x=>x.rawValue).join('\n').trim();if(t)return t}catch(e){}}
+  if(!NET)throw new Error('offline');
+  if(!window.Tesseract)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  const r=await Tesseract.recognize(src,'por+eng');return (r.data.text||'').trim();
+}
+async function readImage(f){
+  if(f.size>20*1024*1024){say('Essa imagem ultrapassa o limite de 20 MB aceito pelo modelo de visão da Groq. Envie uma imagem menor.');return}
+  const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+  bubble('u','',src);busy=true;imageData=src;$('#st').textContent='● ANALISANDO IMAGEM COM IA...';
+  let info='imagem carregada';try{const img=await loadImg(src);info=`${img.naturalWidth}x${img.naturalHeight} px`}catch(e){}
+  file={name:f.name||'imagem',text:'',img:true,info};try{localStorage.setItem('jarvisFile',JSON.stringify(file))}catch(e){}status();
+  try{const answer=await groqVision('Analise cuidadosamente a imagem inteira. Se houver uma atividade, exercício, prova de prática ou pergunta, identifique o enunciado, leia os dados e responda ao que foi solicitado. Resolva cálculos e questões matemáticas com cuidado, confira o resultado e explique de forma clara. Se não houver questão, descreva os elementos e transcreva os textos legíveis. Não invente partes ilegíveis.');$('#st').textContent='';say(answer)}
+  catch(e){$('#st').textContent='';say(groqError(e))}
+}
+function attach(f){
+  if(f.type.startsWith('image/'))return readImage(f);
+  if(/\.(pdf|docx?|xlsx?|pptx?|zip|rar)$/i.test(f.name)){say('Ainda não leio arquivos '+f.name.split('.').pop().toUpperCase()+'. Envie TXT, JSON, CSV ou imagens.');return}
+  const r=new FileReader();
+  r.onload=()=>{file={name:f.name,text:String(r.result).slice(0,200000)};try{localStorage.setItem('jarvisFile',JSON.stringify(file))}catch(x){}status();say(summarize(file))};
+  r.onerror=()=>say('Não consegui ler esse arquivo.');
+  r.readAsText(f);
+}
+['fi','cam','gal'].forEach(id=>{$('#'+id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)attach(f)}});
+
+/* ---------- Matemática ---------- */
+function calc(q){
+  const f=x=>parseFloat(x.replace(',','.'));
+  let m=q.match(/(\d+(?:[.,]\d+)?)\s*%\s*de\s*(\d+(?:[.,]\d+)?)/);
+  if(m)return `${m[1]}% de ${m[2]} é ${fmt(f(m[1])*f(m[2])/100)}.`;
+  m=q.match(/raiz (?:quadrada )?de (\d+(?:[.,]\d+)?)/);
+  if(m)return `A raiz quadrada de ${m[1]} é ${fmt(Math.sqrt(f(m[1])))}.`;
+  let s=q.replace(/(\d)\s*(?:vezes|x)\s*(?=\d)/g,'$1*').replace(/\bmais\b/g,'+').replace(/\bmenos\b/g,'-')
+   .replace(/dividido (?:por|pela|pelo)|\bsobre\b/g,'/').replace(/elevado (?:a|ao)/g,'^')
+   .replace(/(\d+(?:[.,]\d+)?)\s*ao quadrado/g,'$1^2').replace(/(\d+(?:[.,]\d+)?)\s*ao cubo/g,'$1^3')
+   .replace(/(\d),(\d)/g,'$1.$2').replace(/\^/g,'**').replace(/[^\d.+\-*\/() ]/g,' ').replace(/\s+/g,' ').trim();
+  if(!/\d\s*(\*\*|[+\-*\/])\s*\(?\s*\d/.test(s))return null;
+  try{const v=Function('"use strict";return('+s+')')();if(typeof v==='number'&&isFinite(v))return `${s.replace(/\*\*/g,'^')} = ${fmt(v)}`}catch(e){}
+  return null;
+}
+
+/* ---------- Conhecimento offline ---------- */
+const piadas=['Por que o computador foi ao médico? Porque estava com um vírus!','O que o zero disse para o oito? Belo cinto!','Por que o programador largou a namorada? Ela tinha muitos bugs.','Qual é o café preferido do programador? Java, é claro.','Por que o livro de matemática ficou triste? Porque tinha muitos problemas.'];
+const KB=[
+[/^(oi|ola|opa|e ai|hey|bom dia|boa tarde|boa noite)\b/,()=>`Olá${st.name?', '+st.name:''}! Sou a EVA, sua assistente virtual. Como posso ajudar?`],
+[/como (voce )?(esta|vai)|tudo bem/,()=>'Todos os sistemas operando em capacidade máxima. Obrigado por perguntar!'],
+[/obrigad/,()=>'Sempre às ordens'+(st.name?', '+st.name:'')+'.'],
+[/quem (e|eh) voce|qual (e )?(o )?seu nome|se apresente|quem e vc/,()=>'Eu sou a EVA, uma inteligência artificial criada por Moisés Williams P. Galvão em 30 de novembro de 2026. Posso responder perguntas, calcular, guardar notas, ler arquivos e aprender com você.'],
+[/dia da semana/,()=>'Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long'})+'.'],
+[/que horas|horas sao|hora atual|me diga a hora|que hora/,()=>'Agora são '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.'],
+[/qual (e )?a data|data (de )?hoje|que dia (e )?hoje|em que dia estamos|data atual/,()=>'Hoje é '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'],
+[/piada|me faca rir|algo engracado/,()=>pick(piadas)],
+[/capital do brasil|capital brasileira/,()=>'A capital do Brasil é Brasília, no Distrito Federal, inaugurada em 1960.'],
+[/estados do brasil|quantos estados|lista de estados/,()=>'O Brasil tem 26 estados e o Distrito Federal.\nNorte: AC, AP, AM, PA, RO, RR, TO.\nNordeste: AL, BA, CE, MA, PB, PE, PI, RN, SE.\nCentro-Oeste: GO, MT, MS e DF.\nSudeste: ES, MG, RJ, SP.\nSul: PR, RS, SC.'],
+[/sistema solar|planetas/,()=>'O Sistema Solar tem o Sol e oito planetas: Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno. Há ainda planetas anões como Plutão, além de luas, asteroides e cometas.'],
+[/pitagoras/,()=>'Teorema de Pitágoras: em um triângulo retângulo, o quadrado da hipotenusa é igual à soma dos quadrados dos catetos: a² = b² + c². Exemplo: catetos 3 e 4 resultam em hipotenusa 5.'],
+[/bhaskara|equacao (do )?(2|segundo) grau/,()=>'Fórmula de Bhaskara para ax² + bx + c = 0: Δ = b² − 4ac e x = (−b ± √Δ) / 2a. Se Δ > 0 há duas raízes reais, se Δ = 0 uma raiz, e se Δ < 0 não há raízes reais.'],
+[/gravidade/,()=>'Gravidade é a força de atração entre massas. Na Terra, a aceleração da gravidade é cerca de 9,8 m/s². Newton a descreveu pela lei da gravitação universal e Einstein a explicou como curvatura do espaço-tempo.'],
+[/fotossintese/,()=>'Fotossíntese é o processo pelo qual plantas, algas e algumas bactérias usam luz solar, água e gás carbônico para produzir glicose e liberar oxigênio: 6CO₂ + 6H₂O + luz → C₆H₁₂O₆ + 6O₂. Ocorre nos cloroplastos.'],
+[/inteligencia artificial|\bia\b/,()=>'Inteligência Artificial é a área da computação que cria sistemas capazes de realizar tarefas que exigem inteligência humana, como entender linguagem, reconhecer padrões e tomar decisões. Inclui aprendizado de máquina e redes neurais.'],
+[/matematica/,()=>'Matemática é a ciência dos números, formas e padrões. Posso calcular somas, subtrações, multiplicações, divisões, porcentagens, potências e expressões. Experimente: "quanto é 12*8".'],
+[/o que voce faz|ajuda|comandos|o que voce sabe/,()=>'Posso: dizer hora e data, contar piadas, calcular (ex.: 30% de 100), guardar seu nome e notas ("anote ..."), mostrar/limpar notas, abrir câmera ou galeria, ler arquivos TXT, JSON e CSV, aprender respostas novas ("meu carro é um Gol") e falar tudo em voz alta. Com internet e chave Groq configurada, respondo com IA avançada, analiso imagens e informo clima ("clima em Recife") e cotações ("cotação do dólar").']
+];
+
+/* ---------- Cérebro ---------- */
+const BIO=`📖 BIOGRAFIA OFICIAL — EVA
+
+Nome: EVA.
+
+Nome de identificação: EVA — Inteligência Artificial.
+
+Criador: Moisés Williams P. Galvão.
+
+Data de criação: 30 de novembro de 2026.
+
+Origem: EVA foi criada como uma inteligência artificial independente, desenvolvida a partir da base tecnológica do projeto Jarvis e personalizada para possuir identidade própria. Seu desenvolvimento busca oferecer uma assistente virtual capaz de conversar, interpretar solicitações, auxiliar em tarefas e oferecer soluções úteis.
+
+História: EVA nasceu como uma atualização e transformação da base do Jarvis, preservando seus recursos e ampliando sua identidade visual e comunicativa. Seu projeto reúne inteligência artificial online e recursos locais, com interação por texto, voz e imagens.
+
+Personalidade: EVA foi idealizada para ser inteligente, educada, respeitosa, prestativa, organizada e profissional, mantendo uma comunicação clara e agradável.
+
+Propósito: Auxiliar seu criador e outras pessoas, facilitar tarefas, responder perguntas, analisar conteúdos enviados e contribuir para diferentes atividades por meio da tecnologia.
+
+Identidade: EVA é uma criação independente de Moisés Williams P. Galvão, com nome, personalidade e trajetória próprios.
+
+---
+
+EVA — Inteligência Artificial.
+
+Criada em 30 de novembro de 2026 por Moisés Williams P. Galvão.`;
+
+const BIORE=/quem (e|eh) (voce|vc|eva|esse|este)|quem (e )?(o )?(voce|vc)\b|quem (te|lhe|vc|voce) (fez|criou|desenvolveu|programou|inventou|construiu|idealizou)|quem (fez|criou|desenvolveu|programou|inventou|construiu|idealizou) (voce|vc|a eva)|(seu|teu) (criador|dono|pai|desenvolvedor|programador|autor|nome)|voce se chama|como se chama|se apresente|se apresentar|fale (sobre|de) voce|sobre voce|biografia|o que (e|eh) (voce|eva)|quando (voce )?(foi|fostes) criado|quando te criaram|de onde (voce )?(veio|vem)|who are you/;
+function respond(raw){
+  const q=N(raw);
+  if(pend){const k=pend;pend=null;st.learn[k]=raw;save();return 'Aprendi algo novo. Guardei a resposta para essa pergunta.'}
+  if(BIORE.test(q)&&!/meu nome/.test(q))return BIO;
+  let m;
+  if((m=raw.match(/^\s*meu nome (?:é|e|eh)\s+(.+)/i))){st.name=m[1].replace(/[.!]+$/,'').trim();save();return `Prazer em conhecê-lo, ${st.name}. Vou me lembrar do seu nome.`}
+  if(/qual (e )?(o )?meu nome|como me chamo|sabe meu nome/.test(q))return st.name?`Seu nome é ${st.name}.`:'Ainda não sei. Diga: "meu nome é ..."';
+  if((m=raw.match(/^\s*(?:anote|anota|lembre-me de|lembrar)\s*:?\s+(.+)/i))){st.notes.push(m[1].trim());save();return `Anotado. Você tem ${st.notes.length} nota(s).`}
+  if(/mostrar notas|mostre (as )?notas|minhas notas|ver notas|listar notas/.test(q))return st.notes.length?'Suas notas:\n'+st.notes.map((x,i)=>`${i+1}. ${x}`).join('\n'):'Você ainda não tem notas.';
+  if(/limpar notas|apagar notas|apague (as )?notas/.test(q)){st.notes=[];save();return 'Todas as notas foram apagadas.'}
+  if(/abrir camera|abra a camera/.test(q)){setTimeout(()=>$('#cam').click(),400);return 'Abrindo a câmera.'}
+  if(/abrir galeria|abra a galeria/.test(q)){setTimeout(()=>$('#gal').click(),400);return 'Abrindo a galeria.'}
+  if(/^ler arquivo|abrir arquivo|carregar arquivo|anexar arquivo/.test(q)){if(file&&/^ler arquivo/.test(q))return summarize(file);setTimeout(()=>$('#fi').click(),400);return 'Selecione um arquivo TXT, JSON ou CSV.'}
+  if(/falar novamente|repita|repetir|fale de novo/.test(q))return last?'Repetindo: '+last:'Ainda não falei nada.';
+  if(/^fazer calculo|^calcular$|^calculo$/.test(q))return 'Claro. Diga a conta, por exemplo: "quanto é 50+50" ou "30% de 100".';
+  if(/esquecer arquivo|remover arquivo/.test(q)){file=null;imageData=null;localStorage.removeItem('jarvisFile');status();return 'Arquivo removido da memória.'}
+  if((m=raw.match(/^\s*(meu|minha|meus|minhas)\s+(.+?)\s+(?:é|e|eh|são|sao)\s+(.+)/i))){
+    st.learn[N(m[1]+' '+m[2])]=`${m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()} ${m[2]} é ${m[3].replace(/[.!]+$/,'')}.`.replace(/^(Meu|Minha|Meus|Minhas)/,x=>({Meu:'Seu',Minha:'Sua',Meus:'Seus',Minhas:'Suas'}[x]));
+    save();return 'Aprendi algo novo.';
+  }
+  if((m=raw.match(/^\s*(?:aprenda|lembre|saiba)(?: que)?\s*:?\s*(.+?)\s*(?:=|->|:)\s*(.+)/i))){st.learn[N(m[1])]=m[2];save();return 'Aprendi algo novo.'}
+  const c=calc(q);if(c)return c;
+  if(file&&(/arquivo|documento|csv|json|planilha|conteudo|resum|linhas|colunas|palavras/.test(q)||!KB.some(k=>k[0].test(q)))){const a=askFile(q);if(a)return a}
+  const key=q.replace(/^(qual|quais|quem|o que|onde|quando|como)\s+(e|eh|sao|foi)?\s*/,'').trim();
+  if(st.learn[key])return st.learn[key];
+  for(const k in st.learn)if(k.length>3&&(q===k||q.includes(k)))return st.learn[k];
+  for(const [re,fn] of KB)if(re.test(q))return fn();
+  unk=key||q;
+  return null;
+}
+async function brain(txt,onToken){
+  if(imageData){try{return await groqVision(txt)}catch(e){return groqError(e)}}
+  const r=respond(txt);if(r!==null)return r;
+  const o=await online(txt,onToken);if(o)return o;
+  pend=unk;return NET?'Não consegui obter resposta da IA Groq. Confira a chave e a conexão.':'Estou offline e ainda não sei essa. A IA Groq precisa de internet.';
+}
+function send(txt){
+  txt=(txt||'').trim();if(!txt)return;
+  $('#in').value='';busy=true;add('u',txt);
+  stopLiveSpeech();const token=liveSpeechToken;let full='',speechBuffer='',streaming=false;
+  const bubbleEl=document.createElement('div');bubbleEl.className='m j';
+  const label=document.createElement('small');label.textContent='EVA';bubbleEl.appendChild(label);
+  const textNode=document.createTextNode('');bubbleEl.appendChild(textNode);$('#chat').appendChild(bubbleEl);
+  const update=()=>{$('#chat').scrollTop=$('#chat').scrollHeight};
+  const onToken=chunk=>{
+    if(token!==liveSpeechToken)return;
+    streaming=true;full+=chunk;textNode.nodeValue=cleanAnswer(full);update();speechBuffer+=chunk;
+    // A fala não usa vírgulas nem pontos como pausas. Envia blocos maiores
+    // por tamanho, reduzindo os intervalos entre chamadas do sintetizador.
+    let match;
+    while((match=speechBuffer.match(/^([\s\S]{260,}?\s)/))){
+      const part=match[1].trim();speechBuffer=speechBuffer.slice(match[1].length);
+      if(part)queueLiveSpeech(part);
+    }
+  };
+  (async()=>{
+    let r;
+    try{r=await brain(txt,onToken)}catch(e){r=groqError(e)}
+    if(token!==liveSpeechToken)return;
+    if(streaming){
+      full=cleanAnswer(String(r||full));textNode.nodeValue=full;update();
+      if(speechBuffer.trim())queueLiveSpeech(speechBuffer.trim());
+      last=cleanAnswer(full);busy=false;st.hist.push({r:'j',t:last});if(st.hist.length>150)st.hist.shift();save();$('#mem').textContent=st.hist.length;
+    }else{bubbleEl.remove();say(r)}
+  })();
+}
+
+/* ---------- IA online Groq ---------- */
+async function groqRequest(messages,model=GROQ_CHAT_MODEL){
+  GROQ_API_KEY=localStorage.getItem(GROQ_KEY_STORAGE)||GROQ_API_KEY||'';
+  if(!GROQ_API_KEY)throw new Error('CONFIG_KEY');
+  if(!navigator.onLine)throw new Error('OFFLINE');
+  const response=await fetch(GROQ_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},body:JSON.stringify({model,messages,temperature:0.2,max_completion_tokens:2048,stream:false})});
+  let data={};try{data=await response.json()}catch(e){}
+  if(!response.ok){const err=new Error(data?.error?.message||`Erro HTTP ${response.status}`);err.status=response.status;err.rateReset=response.headers.get('x-ratelimit-reset-requests')||response.headers.get('x-ratelimit-reset-tokens')||response.headers.get('retry-after')||'';err.rateLimitType=data?.error?.type||data?.error?.code||'';throw err}
+  const answer=data?.choices?.[0]?.message?.content;if(typeof answer!=='string'||!answer.trim())throw new Error('A Groq retornou uma resposta vazia.');return answer.trim();
+}
+async function groqRequestStream(messages,model=GROQ_CHAT_MODEL,onToken=()=>{}){
+  GROQ_API_KEY=localStorage.getItem(GROQ_KEY_STORAGE)||GROQ_API_KEY||'';
+  if(!GROQ_API_KEY)throw new Error('CONFIG_KEY');
+  if(!navigator.onLine)throw new Error('OFFLINE');
+  const response=await fetch(GROQ_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+GROQ_API_KEY},body:JSON.stringify({model,messages,temperature:0.2,max_completion_tokens:2048,stream:true})});
+  if(!response.ok){let data={};try{data=await response.json()}catch(e){}const err=new Error(data?.error?.message||`Erro HTTP ${response.status}`);err.status=response.status;err.rateReset=response.headers.get('x-ratelimit-reset-requests')||response.headers.get('x-ratelimit-reset-tokens')||response.headers.get('retry-after')||'';err.rateLimitType=data?.error?.type||data?.error?.code||'';throw err}
+  if(!response.body?.getReader)throw new Error('Este navegador não oferece leitura contínua da resposta.');
+  const reader=response.body.getReader(),decoder=new TextDecoder('utf-8');let buffer='',answer='';
+  while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});
+    let newline;while((newline=buffer.indexOf('\n'))>=0){let line=buffer.slice(0,newline).trim();buffer=buffer.slice(newline+1);if(!line||!line.startsWith('data:'))continue;const payload=line.slice(5).trim();if(payload==='[DONE]')continue;let data;try{data=JSON.parse(payload)}catch(e){continue}if(data?.error)throw new Error(data.error.message||'Erro na transmissão Groq');const chunk=data?.choices?.[0]?.delta?.content;if(typeof chunk==='string'&&chunk){answer+=chunk;onToken(chunk)}}
+  }
+  buffer+=decoder.decode();if(buffer.trim().startsWith('data:')){const payload=buffer.trim().slice(5).trim();if(payload&&payload!=='[DONE]'){try{const data=JSON.parse(payload),chunk=data?.choices?.[0]?.delta?.content;if(typeof chunk==='string'&&chunk){answer+=chunk;onToken(chunk)}}catch(e){}}}
+  if(!answer.trim())throw new Error('A Groq retornou uma resposta vazia.');return answer.trim();
+}
+
+function groqError(e){
+  if(e?.message==='CONFIG_KEY')return 'A chave da Groq ainda não foi configurada. Toque em CHAVE GROQ no cabeçalho da EVA para cadastrá-la.';
+  if(e?.message==='OFFLINE'||!navigator.onLine)return 'Você está offline. As funções locais continuam disponíveis, mas a IA Groq precisa de internet.';
+  if(e?.status===401||e?.status===403)return 'A Groq recusou a chave de API. Confira se ela foi colada corretamente e se continua válida.';
+  if(e?.status===429){const detail=(e?.message||'').toLowerCase();const reset=e?.rateReset?` A API informou tempo de renovação: ${e.rateReset}.`:'';if(/daily|day|quota|billing|limit.*day/.test(detail))return 'A cota diária ou o limite do plano Groq foi atingido. O HTML não consegue remover esse limite. Consulte o painel da Groq para verificar a cota, aguarde a renovação ou confira as opções de plano.'+reset;return 'A Groq aplicou um limite temporário de requisições ou de tokens. Isso é controlado pela conta e pelo modelo, não pelo EVA. Aguarde a renovação indicada pela API e tente novamente.'+reset+' Para reduzir o consumo, o EVA agora envia menos histórico e limita cada resposta.'}
+  if(e?.status===413)return 'A imagem ou solicitação ficou grande demais para a API.';
+  if(/failed to fetch|networkerror|cors/i.test(e?.message||''))return 'Não consegui acessar a API Groq pelo navegador. Verifique a internet. Se houver bloqueio CORS ao abrir o arquivo local, será necessário hospedar a página ou usar um pequeno intermediário.';
+  return 'Falha na conexão com a Groq: '+(e?.message||'erro desconhecido');
+}
+function groqHistory(){return st.hist.slice(-8).map(h=>({role:h.r==='j'?'assistant':'user',content:String(h.t||'').slice(0,3000)})).filter(m=>m.content)}
+async function groqText(onToken){const messages=[{role:'system',content:GROQ_SYSTEM+' Em perguntas de matemática, confira a solução por um segundo método ou substituindo o resultado na expressão, quando possível. Dê a resposta final de modo explícito.'},...groqHistory()];return onToken?groqRequestStream(messages,GROQ_CHAT_MODEL,onToken):groqRequest(messages,GROQ_CHAT_MODEL)}
+async function groqVision(question){
+  if(!imageData)throw new Error('Nenhuma imagem está carregada. Envie uma imagem novamente.');
+  const context=st.hist.slice(-5,-1).map(h=>({role:h.r==='j'?'assistant':'user',content:cleanAnswer(h.t).slice(0,1500)})).filter(h=>h.content);
+  const prompt=question||'Analise a imagem, leia o texto e responda a qualquer pergunta ou exercício que aparecer nela.';
+  return groqRequest([{role:'system',content:GROQ_SYSTEM+' Você recebeu uma imagem como parte da conversa. Observe-a diretamente, identifique o enunciado completo e responda à pergunta que o usuário fez. Para matemática, resolva passo a passo internamente, confira as contas e apresente o resultado correto com explicação compreensível. Não suponha texto que não esteja legível.'},...context,{role:'user',content:[{type:'text',text:prompt},{type:'image_url',image_url:{url:imageData}}]}],GROQ_VISION_MODEL);
+}
+async function ping(){NET=!!navigator.onLine;status()}
+setInterval(ping,15000);ping();
+const WC={0:'céu limpo',1:'predominantemente limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa leve',53:'garoa',55:'garoa forte',61:'chuva fraca',63:'chuva',65:'chuva forte',71:'neve fraca',73:'neve',75:'neve forte',80:'pancadas de chuva',81:'pancadas de chuva',82:'pancadas fortes de chuva',95:'tempestade',96:'tempestade com granizo',99:'tempestade com granizo'};
+async function J(u,ms=7000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
+async function clima(q){
+  const m=q.match(/\b(?:em|de|para|na|no|do|da)\s+([a-z ]{3,40})$/),city=m?m[1].trim():'';let lat,lon,name;
+  if(city&&!/^(aqui|hoje|agora|clima|tempo)$/.test(city)){const g=await J('https://geocoding-api.open-meteo.com/v1/search?count=1&language=pt&name='+encodeURIComponent(city));if(!g.results)return `Não encontrei a cidade "${city}".`;({latitude:lat,longitude:lon,name}=g.results[0])}
+  else{try{const p=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{timeout:8000}):no());lat=p.coords.latitude;lon=p.coords.longitude;name='sua localização'}catch(e){return 'Não consegui obter sua localização. Diga a cidade, por exemplo: "clima em Recife".'}}
+  const w=await J(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`),c=w.current,d=w.daily,r=x=>Math.round(x);
+  return `Clima em ${name}: ${r(c.temperature_2m)}°C (sensação de ${r(c.apparent_temperature)}°C), ${WC[c.weather_code]||'condição variável'}. Umidade ${c.relative_humidity_2m}% e vento de ${r(c.wind_speed_10m)} km/h. Hoje: mínima ${r(d.temperature_2m_min[0])}°C, máxima ${r(d.temperature_2m_max[0])}°C, chance de chuva ${d.precipitation_probability_max[0]}%.\\n(Fonte: Open-Meteo)`;
+}
+async function cotacao(q){const r=await J('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,BTC-BRL'),f=(k,n)=>`${n}: R$ ${(+r[k].bid).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}`;let o=/euro/.test(q)?[f('EURBRL','Euro')]:/bitcoin|btc/.test(q)?[f('BTCBRL','Bitcoin')]:/dolar/.test(q)?[f('USDBRL','Dólar')]:[f('USDBRL','Dólar'),f('EURBRL','Euro'),f('BTCBRL','Bitcoin')];return 'Cotação agora — '+o.join(' | ')+'\n(Fonte: AwesomeAPI)'}
+async function online(raw,onToken){const q=N(raw);if(q.length<2)return null;if(!NET){await ping();if(!NET)return null}$('#st').textContent='● CONSULTANDO IA GROQ...';try{if(/clima|previsao do tempo|temperatura|vai chover|tempo em/.test(q))return await clima(q);if(/cotacao|dolar|euro|bitcoin|btc/.test(q))return await cotacao(q);return await groqText(onToken)}finally{$('#st').textContent=''} }
+
+
+/* Holograma: visual central fixo, com chat e controles originais preservados. */
+let hologramMode=false;
+function toggleHologram(){hologramMode=!hologramMode;document.body.classList.toggle('hologram-on',hologramMode);$('#holoToggle').classList.toggle('act',hologramMode);$('#holoToggle').textContent=hologramMode?'VOLTAR AO CHAT':'◉ CONVERSAR COM EVA';if(hologramMode){say('Olá! Estou aqui. Pode falar comigo ou digitar sua mensagem.');}else{stopSpeech();}}
+
+/* ---------- Eventos ---------- */
+function openKeySetup(){const modal=$('#keyModal');$('#groqKeyInput').value='';$('#keyError').textContent='';modal.style.display='flex';setTimeout(()=>$('#groqKeyInput').focus(),100)}
+function closeKeySetup(){if(localStorage.getItem(GROQ_KEY_STORAGE))$('#keyModal').style.display='none'}
+$('#saveGroqKey').onclick=()=>{const key=$('#groqKeyInput').value.trim();if(!/^gsk_[A-Za-z0-9_-]{20,}$/.test(key)){$('#keyError').textContent='Essa chave não parece válida. Confira se copiou a chave Groq completa (começa com gsk_).';return}try{localStorage.setItem(GROQ_KEY_STORAGE,key);GROQ_API_KEY=key;$('#keyModal').style.display='none';$('#keyError').textContent='';say('Chave da Groq salva neste aparelho. Configuração concluída.');}catch(e){$('#keyError').textContent='Não consegui salvar a chave no armazenamento do aplicativo.'}};
+$('#toggleKeyVisibility').onclick=()=>{const i=$('#groqKeyInput');i.type=i.type==='password'?'text':'password';$('#toggleKeyVisibility').textContent=i.type==='password'?'MOSTRAR':'OCULTAR'};
+$('#holoToggle').onclick=toggleHologram;$('#holoBackSession').onclick=toggleHologram;$('#historyOpen').onclick=showHistory;$('#keyOpen').onclick=openKeySetup;$('#historyClose').onclick=hideHistory;$('#historyModal').addEventListener('click',e=>{if(e.target===$('#historyModal'))hideHistory()});$('#newConversation').onclick=newConversation;$('#deleteAllHistory').onclick=deleteAllConversations;
+$('#bs').onclick=()=>send($('#in').value);
+$('#in').onkeydown=e=>{if(e.key==='Enter')send($('#in').value)};
+$('#bm').onclick=toggleVoiceConversation;$('#orb').onclick=toggleVoiceConversation;
+$('#ba').onclick=()=>$('#fi').click();
+$('#bk').onclick=()=>$('#cam').click();
+$('#bc').onclick=toggleVoiceConversation;
+$('#bx').onclick=async()=>{
+  if(window.JarvisTTS?.speak){
+    await loadNativeVoices();
+    if(!nativeVoices.length){say('Não encontrei vozes em português instaladas no mecanismo de voz do Android.');return}
+    const current=nativeVoices.findIndex(v=>v._index===nativeVoiceIndex);
+    const next=nativeVoices[(current+1)%nativeVoices.length];
+    nativeVoiceIndex=next._index;
+    say(`Voz ${((current+1)%nativeVoices.length)+1} de ${nativeVoices.length} selecionada: ${next.name}.`);
+    return;
+  }
+  if(!('speechSynthesis' in window))return;
+  const v=malePortugueseVoices();
+  if(!v.length){say('Não encontrei uma voz em português instalada neste aparelho.');return}
+  const i=v.indexOf(voz),k=(i+1)%v.length;voz=v[k];st.vn=voz.name;save();
+  say(`Voz ${k+1} de ${v.length} selecionada: ${voz.name}.`);
+};
+$('#bv').onclick=()=>{st.voice=!st.voice;save();if(!st.voice)stopSpeech();status()};
+if(!localStorage.getItem(GROQ_KEY_STORAGE))openKeySetup();
+
+
+/* ---------- Visão ao vivo com análise real pela Groq ---------- */
+let visionStream=null,visionActive=false,visionTimer=null,visionBusy=false,visionReconnectTimer=null,visionReconnectAllowed=false;
+let visionFrame='',visionLastObservation='',visionLastSpokenAt=0,visionMicWanted=false;
+const visionSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function visionLog(who,text){
+  const el=document.createElement('div');el.className='visionMsg '+(who==='EVA'?'eva':'user');
+  const b=document.createElement('b');b.textContent=who+': ';el.appendChild(b);
+  el.appendChild(document.createTextNode(text));$('#visionChat').appendChild(el);
+  $('#visionChat').scrollTop=$('#visionChat').scrollHeight;
+}
+function visionStatus(){
+  $('#visionStatus').textContent=(visionActive?'● VISÃO ATIVA':'○ VISÃO DESATIVADA')+' · '+(convo?'● MICROFONE ATIVO':'○ MICROFONE DESATIVADO')+(visionBusy?' · IA ANALISANDO':'');
+  $('#visionCamera').textContent=visionActive?'■ DESLIGAR CÂMERA':'▶ LIGAR CÂMERA';
+  $('#visionCamera').classList.toggle('active',visionActive);
+  $('#visionMic').textContent=convo?'■ DESATIVAR MICROFONE':'🎤 ATIVAR MICROFONE';
+  $('#visionMic').classList.toggle('active',convo);
+}
+function openVision(){
+  document.body.classList.add('vision-on');
+  visionReconnectAllowed=true;
+  visionStatus();
+  // Ao entrar na tela, a EVA solicita automaticamente a câmera.
+  if(!visionActive)startVisionCamera();
+}
+function closeVision(){
+  visionReconnectAllowed=false;
+  stopVisionCamera();
+  if(convo){convoOff();try{if(rec)rec.stop()}catch(e){}stopSpeech()}
+  document.body.classList.remove('vision-on');
+  visionStatus();
+}
+async function startVisionCamera(){
+  if(visionActive || (visionStream && visionStream.getVideoTracks().some(t=>t.readyState==='live')))return;
+  const video=$('#visionVideo'), placeholder=$('#visionPlaceholder');
+  const showCameraMessage=(message)=>{
+    if(placeholder){placeholder.textContent=message;placeholder.style.display='grid'}
+    $('#visionStatus').textContent=message;
+  };
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    showCameraMessage('Este navegador não oferece acesso à câmera. Abra a EVA no Google Chrome atualizado.');
+    visionLog('EVA','O navegador não disponibilizou getUserMedia. Abra o arquivo por HTTPS no Chrome ou em um aplicativo com suporte à câmera.');
+    return;
+  }
+  if(!window.isSecureContext){
+    showCameraMessage('A câmera exige uma página segura (HTTPS).');
+    visionLog('EVA','A câmera foi bloqueada porque esta página não está em um contexto seguro. Hospede a EVA em HTTPS e abra pelo Chrome.');
+    return;
+  }
+  if(!NET && !navigator.onLine)visionLog('EVA','A câmera pode funcionar offline, mas a análise inteligente pela Groq precisa de internet.');
+  showCameraMessage('Solicitando permissão da câmera...');
+  $('#visionStatus').textContent='AGUARDANDO PERMISSÃO DA CÂMERA...';
+  try{
+    let stream=null, lastError=null;
+    // Alguns aparelhos Android não aceitam a seleção de câmera traseira. Tentamos
+    // primeiro a traseira e depois restrições progressivamente mais simples.
+    const attempts=[
+      {video:{facingMode:{ideal:'environment'},width:{ideal:960},height:{ideal:720}},audio:false},
+      {video:{facingMode:'environment'},audio:false},
+      {video:{facingMode:'user'},audio:false},
+      {video:true,audio:false}
+    ];
+    for(const constraints of attempts){
+      try{stream=await navigator.mediaDevices.getUserMedia(constraints);break}
+      catch(err){
+        lastError=err;
+        if(err.name==='NotAllowedError'||err.name==='PermissionDeniedError'||err.name==='SecurityError')throw err;
+      }
+    }
+    if(!stream)throw(lastError||new Error('Não foi possível obter a câmera.'));
+    visionStream=stream;
+    video.muted=true;video.autoplay=true;video.playsInline=true;
+    video.setAttribute('muted','');video.setAttribute('autoplay','');video.setAttribute('playsinline','');
+    video.srcObject=stream;
+    const track=stream.getVideoTracks()[0];
+    if(track){
+      track.addEventListener('ended',()=>{
+        if(stream!==visionStream)return;
+        visionActive=false;visionStatus();
+        showCameraMessage('A câmera foi interrompida. Tentando reconectar...');
+        if(visionReconnectAllowed&&document.body.classList.contains('vision-on'))scheduleVisionReconnect(1200);
+      });
+      track.addEventListener('mute',()=>{
+        if(stream===visionStream)$('#visionStatus').textContent='CÂMERA TEMPORARIAMENTE PAUSADA PELO SISTEMA...';
+      });
+      track.addEventListener('unmute',()=>{if(stream===visionStream)visionStatus()});
+    }
+    // Aguarda o vídeo realmente receber dimensões antes de declarar a câmera ativa.
+    if(!video.videoWidth || !video.videoHeight){
+      await new Promise((resolve,reject)=>{
+        let done=false;
+        const finish=(fn,val)=>{if(done)return;done=true;clearTimeout(timer);video.removeEventListener('loadedmetadata',onReady);video.removeEventListener('error',onError);fn(val)};
+        const onReady=()=>finish(resolve);
+        const onError=()=>finish(reject,new Error('O elemento de vídeo não conseguiu carregar a imagem da câmera.'));
+        const timer=setTimeout(()=>finish(reject,new Error('A câmera abriu, mas não enviou imagem ao navegador.')),7000);
+        video.addEventListener('loadedmetadata',onReady,{once:true});
+        video.addEventListener('error',onError,{once:true});
+      });
+    }
+    await video.play();
+    if(!video.videoWidth || !video.videoHeight)throw new Error('A câmera foi autorizada, mas a imagem continua sem sinal. Feche outros aplicativos que estejam usando a câmera e tente novamente.');
+    visionActive=true;
+    placeholder.style.display='none';
+    visionStatus();
+    visionLog('EVA','Câmera ligada e imagem recebida. Estou observando.');
+    scheduleVisionFrame(1200);
+  }catch(e){
+    const name=e&&e.name||'';
+    let msg='Não consegui iniciar a câmera.';
+    if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')msg='Permissão da câmera negada. No Android, abra as permissões do Chrome/aplicativo e permita Câmera; depois recarregue a EVA.';
+    else if(name==='NotFoundError'||name==='DevicesNotFoundError')msg='Nenhuma câmera foi encontrada neste aparelho.';
+    else if(name==='NotReadableError'||name==='TrackStartError')msg='A câmera está ocupada ou foi bloqueada por outro aplicativo. Feche o app Câmera e outros apps que usam vídeo e tente novamente.';
+    else if(name==='OverconstrainedError')msg='O aparelho não aceitou as configurações da câmera. Tente novamente; a EVA tentará uma configuração mais simples.';
+    else if(e&&e.message)msg=e.message;
+    stopVisionCamera(false);
+    showCameraMessage(msg);
+    visionLog('EVA',msg+(name?' ('+name+')':''));
+  }
+}
+function scheduleVisionReconnect(delay=1800){
+  if(!visionReconnectAllowed||!document.body.classList.contains('vision-on')||visionReconnectTimer)return;
+  visionReconnectTimer=setTimeout(()=>{visionReconnectTimer=null;if(visionReconnectAllowed&&document.body.classList.contains('vision-on')&&!visionActive)startVisionCamera()},delay);
+}
+function stopVisionCamera(disableReconnect=true){
+  if(disableReconnect)visionReconnectAllowed=false;
+  if(visionReconnectTimer){clearTimeout(visionReconnectTimer);visionReconnectTimer=null}
+  visionActive=false;
+  if(visionTimer){clearTimeout(visionTimer);visionTimer=null}
+  if(visionStream){visionStream.getTracks().forEach(t=>t.stop());visionStream=null}
+  const v=$('#visionVideo');if(v)v.srcObject=null;
+  if($('#visionPlaceholder'))$('#visionPlaceholder').style.display='grid';
+  visionFrame='';visionBusy=false;visionStatus();
+}
+function captureVisionFrame(){
+  const v=$('#visionVideo');if(!visionActive||!v.videoWidth||!v.videoHeight)return '';
+  const canvas=document.createElement('canvas'),scale=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
+  canvas.width=Math.round(v.videoWidth*scale);canvas.height=Math.round(v.videoHeight*scale);
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(v,0,0,canvas.width,canvas.height);
+  return canvas.toDataURL('image/jpeg',0.68);
+}
+function scheduleVisionFrame(delay=5500){
+  if(!visionActive)return;
+  if(visionTimer)clearTimeout(visionTimer);
+  visionTimer=setTimeout(runVisionObservation,delay);
+}
+async function runVisionObservation(){
+  if(!visionActive)return;
+  if(document.hidden||visionBusy){scheduleVisionFrame(6500);return}
+  const frame=captureVisionFrame();if(!frame){scheduleVisionFrame(6000);return}
+  visionFrame=frame;visionBusy=true;visionStatus();
+  try{
+    const answer=await askGroqWithVision(frame,'Observe esta imagem da câmera ao vivo. Descreva apenas o que for visualmente relevante e identificável. Compare com o contexto recente da conversa e destaque somente mudanças ou informações novas. Se nada relevante mudou, responda exatamente SILENCIO. Não identifique pessoas por nome nem suponha informações invisíveis. Seja breve, em português brasileiro.',true);
+    const normalized=N(answer).replace(/\s+/g,' ');
+    if(answer&&normalized!=='silencio'&&normalized!=='silêncio'&&normalized!==visionLastObservation){
+      visionLastObservation=normalized;
+      visionLog('EVA',answer);
+      // Observações automáticas são faladas com intervalo mínimo para não interromper o usuário.
+      if(st.voice&&!convo&&Date.now()-visionLastSpokenAt>18000){visionLastSpokenAt=Date.now();speak(answer)}
+    }
+  }catch(e){
+    const msg=groqError(e);
+    if(!/limite|rate limit|muitas solicitações/i.test(msg))visionLog('EVA',msg);
+  }finally{
+    visionBusy=false;visionStatus();scheduleVisionFrame(6500);
+  }
+}
+async function askGroqWithVision(frame,question,automatic=false){
+  if(!GROQ_API_KEY&&!localStorage.getItem(GROQ_KEY_STORAGE))throw new Error('CONFIG_KEY');
+  const recent=st.hist.slice(-4).map(h=>({role:h.r==='j'?'assistant':'user',content:String(h.t||'').slice(0,900)})).filter(x=>x.content);
+  const msgs=[{role:'system',content:GROQ_SYSTEM+' Você está vendo uma transmissão de câmera em tempo real. Responda somente com base na imagem atual e no contexto fornecido. Não afirme ter certeza quando a imagem não permitir. '+(automatic?'Se não houver novidade visual relevante em relação à observação anterior, responda exatamente SILENCIO.':'')},...recent,{role:'user',content:[{type:'text',text:question},{type:'image_url',image_url:{url:frame}}]}];
+  return groqRequest(msgs,GROQ_VISION_MODEL);
+}
+async function askVision(question){
+  question=(question||'').trim();if(!question)return;
+  visionLog('VOCÊ',question);
+  if(!visionActive||!visionFrame){visionLog('EVA','Ligue a câmera primeiro para eu analisar o que está à sua frente.');return}
+  if(visionBusy){visionLog('EVA','Ainda estou analisando a imagem anterior. Tente novamente em alguns segundos.');return}
+  visionBusy=true;visionStatus();
+  try{
+    const frame=captureVisionFrame()||visionFrame;visionFrame=frame;
+    const answer=await askGroqWithVision(frame,question,false);
+    visionLog('EVA',answer);if(st.voice||convo)speak(answer);
+  }catch(e){visionLog('EVA',groqError(e))}
+  finally{visionBusy=false;visionStatus()}
+}
+function toggleVisionMic(){
+  if(convo){convoOff();try{if(rec)rec.stop()}catch(e){}stopSpeech();visionStatus();return}
+  if(!SR){visionLog('EVA','Reconhecimento de voz não suportado. Use o Chrome atualizado.');return}
+  toggleVoiceConversation().then?.(()=>{});
+  setTimeout(visionStatus,500);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&document.body.classList.contains('vision-on')){
+    if(visionReconnectAllowed&&!visionActive)scheduleVisionReconnect(500);
+    else if(visionActive)scheduleVisionFrame(500);
+  }
+});
+$('#visionOpen').onclick=openVision;
+$('#visionBack').onclick=closeVision;
+$('#visionCamera').onclick=()=>{if(visionActive)stopVisionCamera(true);else{visionReconnectAllowed=true;startVisionCamera()}};
+$('#visionMic').onclick=toggleVisionMic;
+$('#visionSend').onclick=()=>{const q=$('#visionQuestion').value;$('#visionQuestion').value='';askVision(q)};
+$('#visionQuestion').onkeydown=e=>{if(e.key==='Enter'){$('#visionSend').click()}};
+
+/* ---------- PWA ---------- */
+(function(){
+  const cv=document.createElement('canvas');
+  function icon(z){cv.width=cv.height=z;const x=cv.getContext('2d'),g=x.createRadialGradient(z/2,z/2,z*.05,z/2,z/2,z*.45);
+    x.fillStyle='#00070d';x.fillRect(0,0,z,z);g.addColorStop(0,'#d9f4ff');g.addColorStop(.35,'#168bff');g.addColorStop(1,'#0044cc');
+    x.fillStyle='#168bff';x.beginPath();for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6,px=z/2+Math.cos(a)*z*.39,py=z/2+Math.sin(a)*z*.39;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.lineWidth=z*.035;x.strokeStyle='#168bff';x.stroke();x.fillStyle=g;x.beginPath();x.arc(z/2,z/2,z*.22,0,7);x.fill();return cv.toDataURL('image/png')}
+  try{
+    const man={name:'EVA 1.0',short_name:'EVA',description:'Assistente de IA online e offline',start_url:'./',scope:'./',display:'standalone',orientation:'portrait',background_color:'#00050a',theme_color:'#00050a',lang:'pt-BR',icons:[{src:icon(192),sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:icon(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+    const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
+  }catch(e){}
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+
+addEventListener('pagehide',()=>{if(visionStream)visionStream.getTracks().forEach(t=>t.stop())});
+/* ---------- Início ---------- */
+status();
+st.hist=Array.isArray(activeConversation()?.messages)?activeConversation().messages.slice():st.hist;
+st.hist.forEach(h=>bubble(h.r,h.t));
+$('#mem').textContent=st.hist.length;
+if(!st.hist.length){const t=`Olá! Sou a EVA, sua assistente virtual. Com a Groq configurada, posso conversar com IA avançada e analisar imagens. Diga "meu nome é ..." para eu conhecê-lo, ou digite "ajuda" para ver o que sei fazer.`;last=t;add('j',t)}
+else{last=(st.hist.filter(h=>h.r==='j').pop()||{}).t||''}
+save();
+</script>
+</body>
+</html>
